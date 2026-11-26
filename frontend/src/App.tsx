@@ -21,6 +21,7 @@ import { LinkAdditionalProvidersPage } from "./pages/LinkAdditionalProvidersPage
 import { RecoveryEmailUpdatePage } from "./pages/RecoveryEmailUpdatePage";
 import { PrivacyPolicyPage } from "./pages/PrivacyPolicyPage";
 import { AboutPage } from "./pages/AboutPage";
+import { ChangeLogPage } from "./pages/ChangeLogPage";
 
 // Manages cache, retries, queries etc.
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ function App() {
                 <Route path="/link-account" element={<LinkAccountPage />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/change-log" element={<ChangeLogPage />} />
                 {/* One time public routes - new users only */}
                 <Route path="/user-setup" element={<NewUserOnly><UserSetupPage /></NewUserOnly>} />
                 {/* Protected routes */}

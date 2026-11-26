@@ -54,6 +54,8 @@ export default function MainLayout() {
 					<Link to="/about" className="hover:text-primary">About</Link>
 					<span>&middot;</span>
 					<Link to="/privacy-policy" className="hover:text-primary">Privacy Policy</Link>
+					<span>&middot;</span>
+					<Link to="/change-log" className="hover:text-primary">Change Log</Link>
 				</div>
 			</footer>
 		</>
