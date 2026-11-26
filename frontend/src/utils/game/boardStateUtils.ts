@@ -99,3 +99,15 @@ export function getPercentageBoardComplete(boardProgress: CellStatus[]) {
     const cellsToComplete = 81 - cellsGiven;
     return Math.round((completedCells / cellsToComplete) * 100);
 }
+
+export function isBoardNumberComplete(num: number, boardState: PrivateBoardState): boolean {
+    let counter = 0;
+    for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+            if (boardState[row][col].value === num.toString() && !boardState[row][col].isRejected) {
+                counter++;
+            }
+        }
+    }
+    return counter === 9;
+}

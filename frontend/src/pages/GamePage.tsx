@@ -10,7 +10,7 @@ import { useLeaveGame } from "@/api/rest/game/mutate/useLeaveGame";
 import { useValidateGamePlayer } from "@/hooks/game/useValidateGamePlayer";
 import { useHandleGameWsSubscriptions } from "@/hooks/game/useHandleGameWsSubscriptions";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useGetGameHighlightedCells } from "@/hooks/game/useGetGameHighlightedCells";
 import { resolveBoardState } from "@/utils/game/gameUtils";
 import type { PlayerColour } from "@/types/enum/PlayerColour";
@@ -23,6 +23,8 @@ import { useConfirmPlayerGameLoaded } from "@/hooks/game/useConfirmPlayerGameLoa
 import { useIsMobile } from "@/hooks/global/useIsMobile";
 import { GameMobileLayout } from "@/components/game/layouts/GameMobileLayout";
 import { GameDesktopLayout } from "@/components/game/layouts/GameDesktopLayout";
+import { isBoardNumberComplete } from "@/utils/game/boardStateUtils";
+import { useVerifyCompletedBoardNumbers } from "@/hooks/game/useVerifyCompletedBoardNumbers";
 
 export function GamePage() {
     const { gameId } = useParams();
@@ -32,6 +34,7 @@ export function GamePage() {
     const [gameHighlightedCells, setGameHighlightedCells] = useState<Map<number, CellCoordinates> | undefined>(undefined);
     const [notesModeOn, setNotesModeOn] = useState<boolean>(false);
     const [showGameResultsModal, setShowGameResultsModal] = useState<boolean>(false);
+    const [completedBoardNumbers, setCompletedBoardNumbers] = useState<Set<number>>(new Set());
 
     const { send } = useWebSocketContext();
 
@@ -47,6 +50,8 @@ export function GamePage() {
     const {data: publicGameState, isLoading: isGameLoading, isError: isGameError, error: gameError} = useGetGame(gameIdNum);
 
     const {data: privateGameState, isLoading: isGameStateLoading} = useGetGamePlayerState(gameIdNum, currentUser?.id);
+
+    useVerifyCompletedBoardNumbers(privateGameState, completedBoardNumbers, setCompletedBoardNumbers);
 
     // Redirect to lobby if game is in a closed state (closed, aborted)
     useHandleClosedGame(publicGameState?.gameStatus, publicGameState?.lobbyId, navigate);
@@ -106,6 +111,7 @@ export function GamePage() {
                         leaveGameHandler={leaveGameHandler}
                         isMobile={true}
                         gameMode={publicGameState.gameSettings.gameMode}
+                        completedBoardNumbers={completedBoardNumbers}
                         queryClient={queryClient}
                     />
                 ) : (
@@ -124,6 +130,7 @@ export function GamePage() {
                         leaveGameHandler={leaveGameHandler}
                         isMobile={false}
                         gameMode={publicGameState.gameSettings.gameMode}
+                        completedBoardNumbers={completedBoardNumbers}
                         queryClient={queryClient}
                     />
                 )

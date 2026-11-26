@@ -19,6 +19,7 @@ export function UserActionBar(
         isMobile,
         notesModeOn,
         setNotesModeOn,
+        completedBoardNumbers,
         queryClient
     }: {
         gameId: number,
@@ -28,6 +29,7 @@ export function UserActionBar(
         isMobile: boolean,
         notesModeOn: boolean,
         setNotesModeOn: Dispatch<SetStateAction<boolean>>,
+        completedBoardNumbers: Set<number>,
         queryClient: QueryClient
     }
 ) {
@@ -130,13 +132,19 @@ export function UserActionBar(
             >
                 {numberInputArray.map((num, index) => {
                     const noteActive: boolean = notesModeOn && highlightedCellState !== undefined && hasNote(highlightedCellState.notes, num);
+                    const inputDisabled: boolean = completedBoardNumbers.has(num);
 
                     return (
                         <div 
-                            onClick={() => onNumberInputClick(num, playerHighlightedCell, notesModeOn)}
+                            onClick={() => {
+                                if (!inputDisabled) {
+                                    onNumberInputClick(num, playerHighlightedCell, notesModeOn);
+                                }
+                            }}
                             className={`flex h-full justify-center items-center w-[10%] font-semibold py-7 text-3xl
                                         rounded-2xl cursor-pointer font-mono border-2 border-muted hover:border-primary hover:text-primary
-                                        ${noteActive && "bg-primary/20 text-primary border-primary"}`}
+                                        ${noteActive && !inputDisabled ? "bg-primary/20 text-primary border-primary" : ""}
+                                        ${inputDisabled && "opacity-40 cursor-not-allowed pointer-events-none"}`}
                             key={index}    
                         >
                             {num}
