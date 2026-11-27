@@ -35,8 +35,8 @@ export function ChangeLogPage() {
                             <li>Added Change Log</li>
                             <li>Cell number inputs disabled when all possible correct answers for the corresponding input have been entered</li>
                             <li>Fixed desktop layout bug for private lobby page causing chat window to grow beyond intended vertical limits</li>
-                            <li>x</li>
-                            <li>x</li>
+                            <li>Radio button for selected theme in settings is now hidden in Safari</li>
+                            <li>Clicking navigation links in settings now closes settings sheet</li>
                         </ul>
                     </div>
                 </div>

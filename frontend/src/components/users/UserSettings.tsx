@@ -11,6 +11,7 @@ import { IconDoorExit, IconLink, IconMail, IconSettings, IconUser } from '@table
 import { useIsMobile } from "@/hooks/global/useIsMobile";
 import type { NavigateFunction } from "react-router-dom";
 import { useLogout } from "@/api/rest/users/mutate/useLogout";
+import { useState } from "react";
 
 export function UserSettings({
     settings,
@@ -27,6 +28,8 @@ export function UserSettings({
         userCacheDispatcher(queryClient, {type: "USER_SETTINGS_UPDATED", field: setting, value: value});
         sendUserSettingsUpdate(send, {field: setting, value: value});
     }
+
+    const [isOpen, setIsOpen] = useState(false);
 
     const isMobile = useIsMobile();
     const iconSize: number = isMobile ? 12 : 24;
@@ -62,7 +65,7 @@ export function UserSettings({
     // ];
 
     return (
-         <Sheet>
+         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
                 <div 
                     className="flex items-center justify-center p-1.5 rounded-lg border-1
@@ -87,7 +90,10 @@ export function UserSettings({
                         <h2 className="tracking-widest text-muted-foreground">ACCOUNT</h2>
                         <div 
                             className="flex justify-between items-center border-2 border-muted rounded-lg p-3 bg-card cursor-pointer"
-                            onClick={() => navigate("/username-update")}
+                            onClick={() => {
+                                setIsOpen(false);
+                                navigate("/username-update");
+                            }}
                         >
                             <div className="flex gap-3 items-center">
                                 <div className="bg-sidebar text-sidebar-primary p-2 rounded-lg">
@@ -104,7 +110,10 @@ export function UserSettings({
                         </div>
                         <div 
                             className="flex justify-between items-center border-2 border-muted rounded-lg p-3 bg-card cursor-pointer"
-                            onClick={() => navigate("/recovery-email-update")}
+                            onClick={() => {
+                                setIsOpen(false);
+                                navigate("/recovery-email-update");
+                            }}
                         >
                             <div className="flex gap-3 items-center">
                                 <div className="bg-sidebar text-sidebar-primary p-2 rounded-lg">
@@ -121,7 +130,10 @@ export function UserSettings({
                         </div>
                         <div 
                             className="flex justify-between items-center border-2 border-muted rounded-lg p-3 bg-card cursor-pointer"
-                            onClick={() => navigate("/link-additional-providers")}
+                            onClick={() => {
+                                setIsOpen(false);
+                                navigate("/link-additional-providers");
+                            }}
                         >
                             <div className="flex gap-3 items-center">
                                 <div className="bg-sidebar text-sidebar-primary p-2 rounded-lg">
