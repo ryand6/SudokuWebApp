@@ -22,7 +22,7 @@ export function JoinLobbyModal({
         setPane("private");
     }
 
-    const iconSize: number = isMobile ? 16 : 24;
+    const iconSize: number = isMobile ? 12 : 22;
 
     return (
         <div id="modal-content" className="flex flex-col w-full h-full bg-background">
@@ -37,7 +37,7 @@ export function JoinLobbyModal({
                 </div>
                 {
                     pane === "public" && (
-                        <div className="flex p-1 rounded-full border-1 border-muted">
+                        <div className="flex p-1 rounded-full border-1 border-muted text-xs">
                             <div 
                                 className={`px-3 py-1 font-display rounded-full cursor-pointer text-muted flex items-center gap-2
                                             ${gameType === "casual" && "bg-secondary! text-secondary-foreground! font-semibold!"}`}
