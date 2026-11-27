@@ -31,7 +31,7 @@ export function ChangeLogPage() {
                     </div>
                     <div className="px-5 pb-5 flex-1">
                         <span className="font-semibold text-accent-foreground">26th November 2026</span>
-                        <ul className="ml-5 list-disc">
+                        <ul className="ml-5 list-disc text-sm">
                             <li>Added Change Log</li>
                             <li>Cell number inputs disabled when all possible correct answers for the corresponding input have been entered</li>
                             <li>Fixed desktop layout bug for private lobby page causing chat window to grow beyond intended vertical limits</li>
@@ -40,6 +40,8 @@ export function ChangeLogPage() {
                             <li>Added alert dialogue to confirm user logout intent</li>
                             <li>Leaderboards player search now case insensitive</li>
                             <li>Fixed public lobby refresh icon display on Safari</li>
+                            <li>Resized mobile modals</li>
+                            <li>Minor game layout changes on mobile to increase space on screen for board</li>
                         </ul>
                     </div>
                 </div>
@@ -57,7 +59,7 @@ export function ChangeLogPage() {
                     </div>
                     <div className="px-5 flex-1">
                         <span className="font-semibold text-accent-foreground">13th November 2026</span>
-                        <p>
+                        <p className="text-sm">
                             Initial beta testing release.
                         </p>
                     </div>
