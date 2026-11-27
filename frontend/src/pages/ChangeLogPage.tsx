@@ -39,6 +39,7 @@ export function ChangeLogPage() {
                             <li>Clicking navigation links in settings now closes settings sheet</li>
                             <li>Added alert dialogue to confirm user logout intent</li>
                             <li>Leaderboards player search now case insensitive</li>
+                            <li>Fixed public lobby refresh icon display on Safari</li>
                         </ul>
                     </div>
                 </div>

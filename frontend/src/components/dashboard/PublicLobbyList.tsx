@@ -9,12 +9,16 @@ import { useGetCurrentUser } from "@/api/rest/users/query/useGetCurrentUser";
 import { toast } from "react-toastify";
 import { useHandleFetchNextLobbyListPage } from "@/hooks/lobby/useHandleFetchNextLobbyListPage";
 import { useMemo } from "react";
+import { IconRefresh } from "@tabler/icons-react";
 
 export function PublicLobbyList({
-    gameType
+    gameType,
+    isMobile
 }: {
-    gameType: string
+    gameType: string,
+    isMobile: boolean
 }) {
+    const iconSize: number = isMobile ? 16 : 24;
 
     const {data: publicLobbies, isLoading: isLoadingLobbies, isError: isLobbiesError, error: lobbyError, hasNextPage, fetchNextPage, isFetchingNextPage, refetch } = useGetTenPublicLobbies();
     const {data: currentUser, isLoading: isLoadingUser, isError: isUserError, error: userError} = useGetCurrentUser();
@@ -55,7 +59,10 @@ export function PublicLobbyList({
     return (
         <div className="flex flex-col items-center min-h-0 overflow-y-auto px-5 pb-5 gap-2">
             <div className="flex justify-center">
-                <Button className="rounded-3xl text-xs! cursor-pointer bg-secondary/70 hover:bg-secondary" onClick={() => refetch()} variant={"secondary"}>⭯ Refresh</Button>
+                <Button className="rounded-3xl text-xs! cursor-pointer bg-secondary/70 hover:bg-secondary" onClick={() => refetch()} variant={"secondary"}>
+                    <IconRefresh size={iconSize} />
+                    <span>Refresh</span>
+                </Button>
             </div>
             { isLoadingLobbies && <SpinnerButton /> }
             <div className="flex flex-col w-full gap-2">
