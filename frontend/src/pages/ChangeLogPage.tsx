@@ -38,6 +38,7 @@ export function ChangeLogPage() {
                             <li>Radio button for selected theme in settings is now hidden in Safari</li>
                             <li>Clicking navigation links in settings now closes settings sheet</li>
                             <li>Added alert dialogue to confirm user logout intent</li>
+                            <li>Leaderboards player search now case insensitive</li>
                         </ul>
                     </div>
                 </div>
