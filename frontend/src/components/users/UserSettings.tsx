@@ -11,14 +11,18 @@ import { IconDoorExit, IconLink, IconMail, IconSettings, IconUser } from '@table
 import { useIsMobile } from "@/hooks/global/useIsMobile";
 import type { NavigateFunction } from "react-router-dom";
 import { useLogout } from "@/api/rest/users/mutate/useLogout";
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { AlertDialog } from "../ui/alert-dialog";
+import { LogoutAlertDialog } from "../ui/custom/LogoutAlertDialog";
 
 export function UserSettings({
     settings,
+    setLogoutAlertOpen,
     queryClient,
     navigate
 }: {
     settings: UserSettingsDto,
+    setLogoutAlertOpen: Dispatch<SetStateAction<boolean>>,
     queryClient: QueryClient,
     navigate: NavigateFunction
 }) {
@@ -33,8 +37,6 @@ export function UserSettings({
 
     const isMobile = useIsMobile();
     const iconSize: number = isMobile ? 12 : 24;
-
-    const logoutHandler = useLogout();
 
     type BooleanKeys<T> = {
         [K in keyof T]: T[K] extends boolean ? K : never
@@ -150,7 +152,7 @@ export function UserSettings({
                         </div>
                         <div 
                             className="flex gap-3 items-center border-2 border-destructive rounded-lg p-3 bg-destructive/20 cursor-pointer"
-                            onClick={() => logoutHandler.mutate()}
+                            onClick={() => setLogoutAlertOpen(true)}
                         >
                             <div className="bg-destructive text-white p-2 rounded-lg">
                                 <IconDoorExit size={iconSize} />
@@ -261,7 +263,7 @@ export function UserSettings({
                         ))}
                     </div> */}
                 </div>
-            </SheetContent>            
+            </SheetContent>      
         </Sheet>
     )
 }

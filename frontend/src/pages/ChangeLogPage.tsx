@@ -37,6 +37,7 @@ export function ChangeLogPage() {
                             <li>Fixed desktop layout bug for private lobby page causing chat window to grow beyond intended vertical limits</li>
                             <li>Radio button for selected theme in settings is now hidden in Safari</li>
                             <li>Clicking navigation links in settings now closes settings sheet</li>
+                            <li>Added alert dialogue to confirm user logout intent</li>
                         </ul>
                     </div>
                 </div>
