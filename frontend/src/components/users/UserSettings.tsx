@@ -68,8 +68,7 @@ export function UserSettings({
                     className="flex items-center justify-center p-1.5 rounded-lg border-1
                             bg-primary-foreground/10 border-primary-foreground/50 text-primary-foreground cursor-pointer
                             hover:bg-primary/10"
-
-                    >
+                >
                     <IconSettings size={iconSize} />
                 </div>
             </SheetTrigger>
@@ -156,11 +155,12 @@ export function UserSettings({
                         <RadioGroup value={settings.theme} className="grid grid-cols-2 grid-rows-2 gap-2" onValueChange={(value: any) => handleUpdate('theme', value)}>
                             {themeOptions.map((theme) => (
                                 <div key={theme.value}>
-                                    <RadioGroupItem value={theme.value} id={`theme-${theme.value}`} className="peer sr-only" />
+                                    <RadioGroupItem value={theme.value} id={`theme-${theme.value}`} className="peer absolute left-0 top-0 opacity-0" />
                                     <label 
                                         htmlFor={`theme-${theme.value}`}
                                         className="block cursor-pointer rounded-lg border-3 border-muted hover:border-primary/50
-                                                peer-data-[state=checked]:border-primary overflow-hidden"
+                                                peer-data-[state=checked]:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary 
+                                                peer-focus-visible:ring-offset-2 overflow-hidden"
                                     >
                                         <div className="grid grid-cols-2 grid-rows-2 aspect-[2/1]">
                                             {theme.colours.map((colour, index) => (

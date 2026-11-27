@@ -33,8 +33,8 @@ export function ChangeLogPage() {
                         <span className="font-semibold text-accent-foreground">26th November 2026</span>
                         <ul className="ml-5 list-disc">
                             <li>Added Change Log</li>
-                            <li>Cell number inputs disabled when all possible correct answers for the corresponding input have been entered.</li>
-                            <li>x</li>
+                            <li>Cell number inputs disabled when all possible correct answers for the corresponding input have been entered</li>
+                            <li>Fixed desktop layout bug for private lobby page causing chat window to grow beyond intended vertical limits</li>
                             <li>x</li>
                             <li>x</li>
                         </ul>
