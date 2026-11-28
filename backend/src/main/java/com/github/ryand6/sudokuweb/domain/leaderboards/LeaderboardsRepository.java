@@ -14,8 +14,6 @@ import java.util.Optional;
 @Repository
 public interface LeaderboardsRepository extends JpaRepository<LeaderboardsEntity, Long> {
 
-//    Page<LeaderboardsEntity> findByGameModeOrderByRank(GameMode gameMode, Pageable pageable);
-
     @Query(
             value = """
                 SELECT rank, user_id, username, total_score, games_played, wins, losses, draws, max_win_streak FROM (
