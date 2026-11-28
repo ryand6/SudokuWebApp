@@ -34,7 +34,6 @@ export function GamePage() {
     const [gameHighlightedCells, setGameHighlightedCells] = useState<Map<number, CellCoordinates> | undefined>(undefined);
     const [notesModeOn, setNotesModeOn] = useState<boolean>(false);
     const [showGameResultsModal, setShowGameResultsModal] = useState<boolean>(false);
-    const [completedBoardNumbers, setCompletedBoardNumbers] = useState<Set<number>>(new Set());
 
     const { send } = useWebSocketContext();
 
@@ -51,7 +50,7 @@ export function GamePage() {
 
     const {data: privateGameState, isLoading: isGameStateLoading} = useGetGamePlayerState(gameIdNum, currentUser?.id);
 
-    useVerifyCompletedBoardNumbers(privateGameState, completedBoardNumbers, setCompletedBoardNumbers);
+    const completedBoardNumbers: Set<number> = useVerifyCompletedBoardNumbers(privateGameState);
 
     // Redirect to lobby if game is in a closed state (closed, aborted)
     useHandleClosedGame(publicGameState?.gameStatus, publicGameState?.lobbyId, navigate);
