@@ -4,12 +4,16 @@ import { WebSocketReconnectScreen } from "@/components/global/WebSocketReconnect
 import { useWebSocketContext } from "@/context/WebSocketProvider";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useLogout } from "@/api/rest/users/mutate/useLogout";
+import { LogoutAlertDialog } from "@/components/ui/custom/LogoutAlertDialog";
 
 export default function MainLayout() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const { isConnected } = useWebSocketContext();
 	const { data: user } = useGetCurrentUser();
+	const [logoutAlertOpen, setLogoutAlertOpen] = useState(false);
 
 	if (user) {
 		document.documentElement.classList.remove(
@@ -19,6 +23,8 @@ export default function MainLayout() {
 			document.documentElement.classList.add(`theme-${user.userSettings.theme.toLowerCase()}`);
 		}
 	}
+
+	const logoutHandler = useLogout();
 
 	return (
 		<>
@@ -33,7 +39,12 @@ export default function MainLayout() {
 						</h1>
 						{
 							user && (
-								<UserSettings settings={user.userSettings} queryClient={queryClient} navigate={navigate} />
+								<UserSettings 
+									settings={user.userSettings}
+									setLogoutAlertOpen={setLogoutAlertOpen}
+									queryClient={queryClient} 
+									navigate={navigate} 
+								/>
 							)
 						}
 					</div>
@@ -43,8 +54,15 @@ export default function MainLayout() {
 					{
 						(!isConnected && user) ? 
 							<WebSocketReconnectScreen />
-						: 
-							<Outlet />
+						:
+							<>
+								<Outlet/>
+								<LogoutAlertDialog 
+									open={logoutAlertOpen} 
+									handleContinueClick={() => logoutHandler.mutate()} 
+									setOpen={setLogoutAlertOpen} 
+								/>     
+							</>
 					}
 				</main>
 
@@ -54,6 +72,8 @@ export default function MainLayout() {
 					<Link to="/about" className="hover:text-primary">About</Link>
 					<span>&middot;</span>
 					<Link to="/privacy-policy" className="hover:text-primary">Privacy Policy</Link>
+					<span>&middot;</span>
+					<Link to="/change-log" className="hover:text-primary">Change Log</Link>
 				</div>
 			</footer>
 		</>

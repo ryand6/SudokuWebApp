@@ -6,7 +6,6 @@ import com.github.ryand6.sudokuweb.domain.game.state.SharedGameStateEntity;
 import com.github.ryand6.sudokuweb.domain.lobby.LobbyEntity;
 import com.github.ryand6.sudokuweb.domain.lobby.player.LobbyPlayerEntity;
 import com.github.ryand6.sudokuweb.domain.puzzle.SudokuPuzzleEntity;
-import com.github.ryand6.sudokuweb.domain.user.UserEntity;
 import com.github.ryand6.sudokuweb.enums.*;
 import com.github.ryand6.sudokuweb.exceptions.game.IllegalGameStatusChangeException;
 import com.github.ryand6.sudokuweb.exceptions.game.player.GameLoadedTimestampNotFoundException;
@@ -79,6 +78,9 @@ public class GameEntity {
     @Column(name = "game_ended_at")
     @Builder.Default
     private Instant gameEndedAt = null;
+
+    @Column(name = "audit_expires_at")
+    private Instant auditExpiresAt;
 
     @Version
     private Long version;

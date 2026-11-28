@@ -11,13 +11,18 @@ import { IconDoorExit, IconLink, IconMail, IconSettings, IconUser } from '@table
 import { useIsMobile } from "@/hooks/global/useIsMobile";
 import type { NavigateFunction } from "react-router-dom";
 import { useLogout } from "@/api/rest/users/mutate/useLogout";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { AlertDialog } from "../ui/alert-dialog";
+import { LogoutAlertDialog } from "../ui/custom/LogoutAlertDialog";
 
 export function UserSettings({
     settings,
+    setLogoutAlertOpen,
     queryClient,
     navigate
 }: {
     settings: UserSettingsDto,
+    setLogoutAlertOpen: Dispatch<SetStateAction<boolean>>,
     queryClient: QueryClient,
     navigate: NavigateFunction
 }) {
@@ -28,10 +33,10 @@ export function UserSettings({
         sendUserSettingsUpdate(send, {field: setting, value: value});
     }
 
+    const [isOpen, setIsOpen] = useState(false);
+
     const isMobile = useIsMobile();
     const iconSize: number = isMobile ? 12 : 24;
-
-    const logoutHandler = useLogout();
 
     type BooleanKeys<T> = {
         [K in keyof T]: T[K] extends boolean ? K : never
@@ -62,14 +67,13 @@ export function UserSettings({
     // ];
 
     return (
-         <Sheet>
+         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
                 <div 
                     className="flex items-center justify-center p-1.5 rounded-lg border-1
                             bg-primary-foreground/10 border-primary-foreground/50 text-primary-foreground cursor-pointer
                             hover:bg-primary/10"
-
-                    >
+                >
                     <IconSettings size={iconSize} />
                 </div>
             </SheetTrigger>
@@ -88,7 +92,10 @@ export function UserSettings({
                         <h2 className="tracking-widest text-muted-foreground">ACCOUNT</h2>
                         <div 
                             className="flex justify-between items-center border-2 border-muted rounded-lg p-3 bg-card cursor-pointer"
-                            onClick={() => navigate("/username-update")}
+                            onClick={() => {
+                                setIsOpen(false);
+                                navigate("/username-update");
+                            }}
                         >
                             <div className="flex gap-3 items-center">
                                 <div className="bg-sidebar text-sidebar-primary p-2 rounded-lg">
@@ -105,7 +112,10 @@ export function UserSettings({
                         </div>
                         <div 
                             className="flex justify-between items-center border-2 border-muted rounded-lg p-3 bg-card cursor-pointer"
-                            onClick={() => navigate("/recovery-email-update")}
+                            onClick={() => {
+                                setIsOpen(false);
+                                navigate("/recovery-email-update");
+                            }}
                         >
                             <div className="flex gap-3 items-center">
                                 <div className="bg-sidebar text-sidebar-primary p-2 rounded-lg">
@@ -122,7 +132,10 @@ export function UserSettings({
                         </div>
                         <div 
                             className="flex justify-between items-center border-2 border-muted rounded-lg p-3 bg-card cursor-pointer"
-                            onClick={() => navigate("/link-additional-providers")}
+                            onClick={() => {
+                                setIsOpen(false);
+                                navigate("/link-additional-providers");
+                            }}
                         >
                             <div className="flex gap-3 items-center">
                                 <div className="bg-sidebar text-sidebar-primary p-2 rounded-lg">
@@ -139,7 +152,7 @@ export function UserSettings({
                         </div>
                         <div 
                             className="flex gap-3 items-center border-2 border-destructive rounded-lg p-3 bg-destructive/20 cursor-pointer"
-                            onClick={() => logoutHandler.mutate()}
+                            onClick={() => setLogoutAlertOpen(true)}
                         >
                             <div className="bg-destructive text-white p-2 rounded-lg">
                                 <IconDoorExit size={iconSize} />
@@ -156,11 +169,12 @@ export function UserSettings({
                         <RadioGroup value={settings.theme} className="grid grid-cols-2 grid-rows-2 gap-2" onValueChange={(value: any) => handleUpdate('theme', value)}>
                             {themeOptions.map((theme) => (
                                 <div key={theme.value}>
-                                    <RadioGroupItem value={theme.value} id={`theme-${theme.value}`} className="peer sr-only" />
+                                    <RadioGroupItem value={theme.value} id={`theme-${theme.value}`} className="peer absolute left-0 top-0 opacity-0" />
                                     <label 
                                         htmlFor={`theme-${theme.value}`}
                                         className="block cursor-pointer rounded-lg border-3 border-muted hover:border-primary/50
-                                                peer-data-[state=checked]:border-primary overflow-hidden"
+                                                peer-data-[state=checked]:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary 
+                                                peer-focus-visible:ring-offset-2 overflow-hidden"
                                     >
                                         <div className="grid grid-cols-2 grid-rows-2 aspect-[2/1]">
                                             {theme.colours.map((colour, index) => (
@@ -249,7 +263,7 @@ export function UserSettings({
                         ))}
                     </div> */}
                 </div>
-            </SheetContent>            
+            </SheetContent>      
         </Sheet>
     )
 }

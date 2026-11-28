@@ -25,5 +25,6 @@ export type GameLayout = {
     },
     isMobile: boolean,
     gameMode: GameMode,
+    completedBoardNumbers: Set<number>,
     queryClient: QueryClient
 }

@@ -10,7 +10,6 @@ const LAST_UPDATED = "10 November 2026";
 
 export function PrivacyPolicyPage() {
     const isMobile = useIsMobile();
-
     const iconSize = isMobile ? 18 : 36;
 
     return (

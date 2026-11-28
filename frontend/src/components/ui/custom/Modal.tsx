@@ -18,8 +18,7 @@ export function Modal({ isOpen, onClose, children, className }: ModalProps) {
                 onClick={onClose}
             />
             <div 
-                className={`fixed w-full top-0  h-full 
-                            sm:top-[5%] sm:w-[90%] sm:h-[90%]
+                className={`fixed top-[5%] w-[90%] h-[90%]
                             bg-card z-1000 flex border-[2px] border-border rounded-md
                             left-[50%] translate-x-[-50%]
                             ${className}`}

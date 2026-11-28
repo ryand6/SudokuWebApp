@@ -32,7 +32,7 @@ export function LeaderboardsPage() {
             setFilteredMessages(messages);
         }
         if (searchTerm) {
-            setFilteredMessages(messages.filter((msg) => msg.username.includes(searchTerm)));
+            setFilteredMessages(messages.filter((msg) => msg.username.toLocaleLowerCase().includes(searchTerm.toLocaleLowerCase())));
         }
     }, [messages, searchTerm]);
 

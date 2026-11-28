@@ -66,8 +66,10 @@ export function PlayerStatsSummaryBar({
                                                 <span className="font-semibold text-lg text-accent-foreground font-display tracking-wide whitespace-nowrap overflow-hidden text-ellipsis">{ player.name }</span>
                                                 <div className="p-2 my-1 border-1 opacity-0 pointer-events-none" />
                                             </div>
-                                            <span className="font-bold text-primary text-xl font-mono">{ player.score }</span>
-                                            <span className="text-sm text-muted-foreground">pts</span>
+                                            <div className="flex gap-1 items-center">
+                                                <span className="font-bold text-primary text-xl font-mono">{ player.score }</span>
+                                                <span className="text-sm text-muted-foreground">pts</span>
+                                            </div>
                                         </div>
                                         {
                                             index !== Object.keys(gamePlayers).length - 1 && (
@@ -112,9 +114,6 @@ export function PlayerStatsSummaryBar({
                                         </div>
                                     </>
                                 )
-                                    
-                                    
-                        
                             )
                         }
                         

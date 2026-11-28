@@ -23,6 +23,7 @@ export function GameMobileLayout({
     leaveGameHandler,
     isMobile,
     gameMode,
+    completedBoardNumbers,
     queryClient
 }: GameLayout) {
     return (
@@ -75,6 +76,7 @@ export function GameMobileLayout({
                         isMobile={isMobile}
                         notesModeOn={notesModeOn}
                         setNotesModeOn={setNotesModeOn}
+                        completedBoardNumbers={completedBoardNumbers}
                         queryClient={queryClient}
                     />
                 </div>
