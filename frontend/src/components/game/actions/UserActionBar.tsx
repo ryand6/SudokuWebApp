@@ -41,6 +41,7 @@ export function UserActionBar(
     const { send } = useWebSocketContext();
 
     const onNumberInputClick = useCallback((num: number, playerHighlightedCell: CellCoordinates | undefined, notesModeOn: boolean) => {
+        if (completedBoardNumbers.has(num)) return;
         if (!playerHighlightedCell) return;
         if (!notesModeOn) {
             try {
@@ -83,8 +84,9 @@ export function UserActionBar(
 
     const handleNumberKeydown = useCallback((event: KeyboardEvent) => {
         if (/^[1-9]$/.test(event.key)) {
+            const inputNum = Number(event.key);
             onNumberInputClick(
-                Number(event.key),
+                inputNum,
                 playerHighlightedCell,
                 notesModeOn
             );
@@ -136,11 +138,7 @@ export function UserActionBar(
 
                     return (
                         <div 
-                            onClick={() => {
-                                if (!inputDisabled) {
-                                    onNumberInputClick(num, playerHighlightedCell, notesModeOn);
-                                }
-                            }}
+                            onClick={() => onNumberInputClick(num, playerHighlightedCell, notesModeOn)}
                             className={`flex h-full justify-center items-center w-[10%] font-semibold py-7 text-3xl
                                         rounded-2xl cursor-pointer font-mono border-2 border-muted hover:border-primary hover:text-primary
                                         ${noteActive && !inputDisabled ? "bg-primary/20 text-primary border-primary" : ""}
