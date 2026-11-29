@@ -30,7 +30,7 @@ export function ChangeLogPage() {
                         </div>
                     </div>
                     <div className="px-5 pb-5 flex-1">
-                        <span className="font-semibold text-accent-foreground">26th November 2026</span>
+                        <span className="font-semibold text-accent-foreground">29th November 2026</span>
                         <ul className="ml-5 list-disc text-sm">
                             <li>Added Change Log</li>
                             <li>Cell number inputs disabled when all possible correct answers for the corresponding input have been entered</li>
