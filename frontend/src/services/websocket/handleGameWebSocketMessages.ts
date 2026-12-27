@@ -123,5 +123,13 @@ export function handleGameWebSocketMessages(
             })
             break;
         }
+        case "LEADERBOARD_SCORE_CALCULATED": {
+            gameCacheDispatcher(queryClient, gameId, {
+                type: "LEADERBOARD_SCORE_CALCULATED",
+                userId: message.payload.userId,
+                leaderboardResult: message.payload.leaderboardResult
+            })
+            break;
+        }
     }
 }

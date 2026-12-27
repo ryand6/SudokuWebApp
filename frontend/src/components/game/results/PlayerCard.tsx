@@ -53,7 +53,7 @@ export function PlayerCard({
             ) : player.finishedGame ? (
                 <>
                     <span
-                        className={`text-5xl font-semibold leading-none font-display ${
+                        className={`text-3xl font-semibold leading-none font-display ${
                             highlight ? "text-primary" : "text-secondary"
                         }`}
                     >

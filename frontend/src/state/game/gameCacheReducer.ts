@@ -117,6 +117,17 @@ export function gameCacheReducer(
                 gameStatus: event.gameStatus
             }
         }
+        case "LEADERBOARD_SCORE_CALCULATED": {
+            const gamePlayers: GamePlayers = { ...existingData.players };
+            gamePlayers[Number(event.userId)] = {
+                ...gamePlayers[Number(event.userId)],
+                leaderboardResult: event.leaderboardResult
+            };
+            return {
+                ...existingData,
+                players: {...gamePlayers}
+            }
+        }
         default: 
             return existingData;
     }
