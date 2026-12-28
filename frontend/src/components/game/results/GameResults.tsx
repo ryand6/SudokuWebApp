@@ -2,7 +2,7 @@ import { getLeaderboardResult } from "@/api/rest/game/query/getLeaderboardResult
 import { gamePlayerStateCacheDispatcher } from "@/state/game/player/gamePlayerStateCacheDispatcher";
 import type { GamePlayers, LeaderboardResult } from "@/types/game/GameTypes"
 import type { QueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SpinnerButton } from "../../ui/custom/SpinnerButton";
 import { Separator } from "../../ui/separator";
 import { Button } from "../../ui/button";
@@ -24,6 +24,7 @@ import type { GameType } from "@/types/enum/GameType";
 import { useRevertInGameStatus } from "@/api/rest/game/playerstate/mutate/useRevertInGameStatus";
 import { useOnContinue } from "@/api/rest/game/mutate/useOnContinue";
 import { Accordion, AccordionItem, AccordionContent, AccordionTrigger } from "@/components/ui/accordion";
+import { gameCacheDispatcher } from "@/state/game/gameCacheDispatcher";
 
 export function GameResults({
     userId,
@@ -71,7 +72,7 @@ export function GameResults({
         const refetchUserRank = async () => {
             await refetch();
         }
-        if (players[userId].gameResult !== "PENDING") {
+        if (players[selectedUserId].gameResult !== "PENDING") {
             refetchUserRank();
             setUserRankText(userRank ? userRank.toLocaleString() : "-");
         }
@@ -82,8 +83,9 @@ export function GameResults({
         const fetchLeaderboard = async () => {
             try {
                 const fetchedLeaderboard: LeaderboardResult = await getLeaderboardResult(gameId);
-                gamePlayerStateCacheDispatcher(queryClient, gameId, selectedUserId, {
+                gameCacheDispatcher(queryClient, gameId, {
                     type: "LEADERBOARD_SCORE_CALCULATED",
+                    userId: selectedUserId,
                     leaderboardResult: fetchedLeaderboard
                 });
             } catch {
@@ -93,7 +95,7 @@ export function GameResults({
         fetchLeaderboard();
     }, [gameId, selectedUserId, players[selectedUserId].leaderboardResult, queryClient]);
 
-    const timeTaken: string = players[userId].finishedGameTimestamp && gameStartsAt ? convertMillisecondsToMinuteClock(computeMsDifferenceBetweenTimestamps(players[userId].finishedGameTimestamp, gameStartsAt)) : "-";
+    const timeTaken: string = players[selectedUserId].finishedGameTimestamp && gameStartsAt ? convertMillisecondsToMinuteClock(computeMsDifferenceBetweenTimestamps(players[selectedUserId].finishedGameTimestamp, gameStartsAt)) : "-";
 
     const returnToLobbyHandler = async () => {
         useRevertInGameStatusHandler.mutate(lobbyId);
@@ -102,6 +104,12 @@ export function GameResults({
     const onContinue = () => {
         onContinueHandler.mutate(gameId);
     }
+
+    const leaderboardResult: LeaderboardResult | undefined = useMemo(() => {
+        return players[selectedUserId].leaderboardResult;
+    }, [selectedUserId, players[selectedUserId].leaderboardResult]);
+
+    console.log("PLAYERS: ", players);
 
     return (
         <div 
@@ -167,16 +175,16 @@ export function GameResults({
                     gameType === "CASUAL" ? (
                         <div className="grid grid-cols-3 grid-rows-1 gap-1.5 mb-4">
                             <StatCard value={timeTaken} label="Time taken" compact={false} />
-                            <StatCard value={players[userId].mistakes.toString()} label="Mistakes" compact={false} />
-                            <StatCard value={players[userId].firsts.toString()} label="Firsts" compact={false} />
+                            <StatCard value={players[selectedUserId].mistakes.toString()} label="Mistakes" compact={false} />
+                            <StatCard value={players[selectedUserId].firsts.toString()} label="Firsts" compact={false} />
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 grid-rows-2 gap-1.5 mb-4">
                             <StatCard value={timeTaken} label="Time taken" compact={false} />
-                            <StatCard value={players[userId].mistakes.toString()} label="Mistakes" compact={false} />
-                            <StatCard value={players[userId].firsts.toString()} label="Firsts" compact={false} />
+                            <StatCard value={players[selectedUserId].mistakes.toString()} label="Mistakes" compact={false} />
+                            <StatCard value={players[selectedUserId].firsts.toString()} label="Firsts" compact={false} />
                             {
-                                players[userId].gameResult !== "PENDING" ? (
+                                players[selectedUserId].gameResult !== "PENDING" ? (
                                     <StatCard value={userRankText} label="Leaderboard rank" compact={false} />
                                 ) : (
                                     <div className="bg-card border-2 border-muted rounded-md px-2.5 py-2 text-center">
@@ -262,12 +270,6 @@ export function GameResults({
                                         value={`${leaderboardResult.timerMultiplier}×`}
                                         subvalue={`→ ${leaderboardResult.scoreTimesTimerMultiplier.toLocaleString()}`}
                                     />
-                                    {/* <LeaderboardScoreBreakdownRow
-                                        operator="★"
-                                        label="Final score"
-                                        value={leaderboardResult.finalScore.toLocaleString()}
-                                        isFinal
-                                    /> */}
                                 </div>
                             </AccordionContent>
                         </AccordionItem>

@@ -56,6 +56,8 @@ export function DashboardDesktopLayout({
     navigate: NavigateFunction
 }) {
     const iconSize = 24;
+
+    console.log("ACTIVE LOBBY: ", activeLobby);
     
     return (
         <div className="flex flex-col w-full h-[calc(100vh-4rem)] font-display overflow-y-auto">
