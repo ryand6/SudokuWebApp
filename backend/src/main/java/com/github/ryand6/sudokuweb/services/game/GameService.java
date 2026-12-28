@@ -296,7 +296,11 @@ public class GameService {
         if (!gamePlayer.isFinishedGame()) {
             throw new PlayerNotFinishedGameException("Unable to retrieve leaderboard score. Game not finished.");
         }
-        return gamePlayer.calculateLeaderboardScore();
+        LeaderboardScoreCalculation leaderboardScoreCalculation = gamePlayer.calculateLeaderboardScore();
+        applicationEventPublisher.publishEvent(
+                new PlayerLeaderboardScoreEvent(gameId, gamePlayer.getUserEntity().getId(), leaderboardScoreCalculation)
+        );
+        return leaderboardScoreCalculation;
     }
 
     @Transactional

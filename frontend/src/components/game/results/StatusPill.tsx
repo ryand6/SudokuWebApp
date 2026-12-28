@@ -1,6 +1,10 @@
+import { useDotsAnimation } from "@/hooks/global/useDotsAnimation";
 import type { GameResult } from "@/types/enum/GameResult";
 
 export function StatusPill({ result }: { result: GameResult }) {
+
+     const dotsCount = useDotsAnimation();
+
     if (result === "PENDING") {
         return (
             <div 
@@ -11,7 +15,10 @@ export function StatusPill({ result }: { result: GameResult }) {
                 <span
                     className="font-display text-md font-medium tracking-wide text-result-pending-foreground"
                 >
-                    Waiting for results…
+                    Waiting for results
+                    <span className={dotsCount >= 1 ? "opacity-100" : "opacity-0"}>.</span>
+                    <span className={dotsCount >= 2 ? "opacity-100" : "opacity-0"}>.</span>
+                    <span className={dotsCount >= 3 ? "opacity-100" : "opacity-0"}>.</span>
                 </span>
             </div>
         );

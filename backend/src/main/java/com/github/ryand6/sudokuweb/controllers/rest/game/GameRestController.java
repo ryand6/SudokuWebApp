@@ -77,13 +77,8 @@ public class GameRestController {
 
     @GetMapping("/get-leaderboard-result")
     public ResponseEntity<?> getLeaderboardResult(@RequestParam Long gameId,
-                                                  @AuthenticationPrincipal OAuth2User principal,
-                                                  OAuth2AuthenticationToken authToken) {
-        if (principal == null || authToken == null) {
-            throw new OAuth2LoginRequiredException("OAuth2 login required to carry out this action");
-        }
-        UserDto user = userService.getCurrentUserByOAuth(principal, authToken);
-        LeaderboardScoreCalculation leaderboardScoreCalculation = gameService.getPlayerLeaderboardResult(gameId, user.getId());
+                                                  @RequestParam Long userId) {
+        LeaderboardScoreCalculation leaderboardScoreCalculation = gameService.getPlayerLeaderboardResult(gameId, userId);
         return ResponseEntity.ok(leaderboardScoreCalculation);
     }
 

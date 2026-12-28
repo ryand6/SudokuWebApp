@@ -54,7 +54,7 @@ export function GameResults({
     const [error, setError] = useState<string | null>(null);
     const [userRankText, setUserRankText] = useState<string>("-");
     const [isAlertOpen, setIsAlertOpen] = useState<boolean>(false);
-    const [selectedUserId, setSelectUser] = useState<number>(userId);
+    const [selectedUserId, setSelectedUserId] = useState<number>(userId);
 
     useEffect(() => {
         document.getElementById("root")?.classList.add("blur-sm");
@@ -82,7 +82,7 @@ export function GameResults({
         if (players[selectedUserId].leaderboardResult !== undefined) return; 
         const fetchLeaderboard = async () => {
             try {
-                const fetchedLeaderboard: LeaderboardResult = await getLeaderboardResult(gameId);
+                const fetchedLeaderboard: LeaderboardResult = await getLeaderboardResult(gameId, selectedUserId);
                 gameCacheDispatcher(queryClient, gameId, {
                     type: "LEADERBOARD_SCORE_CALCULATED",
                     userId: selectedUserId,
@@ -109,11 +109,17 @@ export function GameResults({
         return players[selectedUserId].leaderboardResult;
     }, [selectedUserId, players[selectedUserId].leaderboardResult]);
 
-    console.log("PLAYERS: ", players);
+    const finalScoreUnavailableText: string = useMemo(() => {
+        return players[selectedUserId].gameResult === "FORFEIT" ? "Final score not available due to player forfeit" : "Final score not available while user is still playing";
+    }, [selectedUserId, players[selectedUserId].leaderboardResult]);
+
+    const onPlayerCardClick = ((playerId: number) => {
+        setSelectedUserId(playerId);
+    });
 
     return (
         <div 
-            className="flex flex-col w-full items-start overflow-y-auto"
+            className="flex flex-col w-full items-start overflow-y-auto font-display"
             id="game-result-modal"
         >   
             <div
@@ -147,10 +153,10 @@ export function GameResults({
                     {wordToProperCase(difficulty)} · {wordToProperCase(gameMode)}
                 </p>
                 
-                <StatusPill result={players[selectedUserId].gameResult} />
+                <StatusPill result={players[userId].gameResult} />
             </div>
             {
-                endedPrematurely && players[userId].gameResult === "PENDING" && selectedUserId === userId && <PrematureEndBanner onContinue={onContinue} />
+                endedPrematurely && players[userId].gameResult === "PENDING" && <PrematureEndBanner onContinue={onContinue} />
             }
             <div className="flex flex-col gap-0 px-4 py-4 w-full">
                 <p
@@ -158,12 +164,15 @@ export function GameResults({
                 >
                     Players
                 </p>
-                <div className="grid grid-cols-2 gap-2 mb-4">
+                <div className="grid grid-cols-2 gap-3 mb-4">
                     {
                         Object.entries(players).map(([playerId, player], index) => (
-                            <PlayerCard player={player} key={index} />
+                            <PlayerCard playerId={Number(playerId)} player={player} selectedUserId={selectedUserId} key={index} onPlayerCardClick={onPlayerCardClick} />
                         ))
                     }
+                </div>
+                <div className="py-2">
+                    <p className="">Displaying results for <span className="text-sidebar-primary font-semibold">{players[selectedUserId].name}</span></p>
                 </div>
                 <Separator orientation="horizontal" className="mb-4" />
                 <p
@@ -209,72 +218,82 @@ export function GameResults({
                     {gameType === "CASUAL" ? "Final score" : "Leaderboard score"}
                 </p>
 
-                {leaderboardResult === undefined ? (
-                    error ? (
-                        <div className="flex justify-center mb-4">
+                {players[selectedUserId].finishedGame ? (
+                        leaderboardResult === undefined ? (
+                        error ? (
+                            <div className="flex justify-center mb-4">
+                                <span
+                                    className="bg-destructive-light border-2 border-destructive text-secondary-foreground text-sm font-semibold 
+                                                tracking-wider px-2.5 py-1 rounded-full font-display text-center"
+                                >
+                                    {error}
+                                </span>
+                            </div>
+                        ) : (
+                            <div className="mb-4">
+                                <SpinnerButton text={gameType === "CASUAL" ? "Loading final score…" : "Loading leaderboard score…"} />
+                            </div>
+                        ) 
+                    ) : (
+                        <Accordion type="single" collapsible defaultValue={userId.toString() + gameMode}>
+                            <AccordionItem value={userId.toString() + gameMode} className="flex flex-col-reverse">
+                                <AccordionTrigger className="group gap-0 p-0 [&>svg]:rotate-180 [&[data-state=open]>svg]:rotate-0 relative [&>svg]:absolute [&>svg]:top-1 [&>svg]:right-2 hover:no-underline cursor-pointer">
+                                    <div className="w-full pt-2 bg-sidebar rounded-b-lg border-2 border-muted overflow-hidden mb-4 group-data-[state=closed]:rounded-t-lg">
+                                        <LeaderboardScoreBreakdownRow
+                                            operator="★"
+                                            label="Final score"
+                                            value={leaderboardResult.finalScore.toLocaleString()}
+                                            isFinal
+                                        />
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="rounded-t-lg border-2 border-b-0 border-muted bg-card overflow-hidden">
+                                        <LeaderboardScoreBreakdownRow
+                                            operator="="
+                                            label="Base score"
+                                            value={leaderboardResult.score.toLocaleString()}
+                                        />
+                                        <LeaderboardScoreBreakdownRow
+                                            operator="÷"
+                                            label="Cells completed"
+                                            sublabel={`${leaderboardResult.cellsCompleted} cells`}
+                                            value={String(leaderboardResult.cellsCompleted)}
+                                            subvalue={`→ ${leaderboardResult.scoreOverCellsCompleted.toLocaleString()}`}
+                                        />
+                                        <LeaderboardScoreBreakdownRow
+                                            operator="x"
+                                            label="Completion rate"
+                                            sublabel={`${leaderboardResult.normalisationRate}% of cells to fill`}
+                                            value={String(leaderboardResult.normalisationRate)}
+                                            subvalue={`→ ${leaderboardResult.normalisedScore.toLocaleString()}`}
+                                        />
+                                        <LeaderboardScoreBreakdownRow
+                                            operator="x"
+                                            label="Difficulty multiplier"
+                                            value={`${leaderboardResult.difficultyMultiplier}×`}
+                                            subvalue={`→ ${leaderboardResult.scoreTimesDifficultyMultiplier.toLocaleString()}`}
+                                        />
+                                        <LeaderboardScoreBreakdownRow
+                                            operator="x"
+                                            label="Timer multiplier"
+                                            value={`${leaderboardResult.timerMultiplier}×`}
+                                            subvalue={`→ ${leaderboardResult.scoreTimesTimerMultiplier.toLocaleString()}`}
+                                        />
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+                        
+                    )
+                ) : (
+                        <div className="flex justify-center mb-4 w-full h-full bg-card border-2 border-muted text-muted-foreground text-sm font-semibold rounded-full">
                             <span
-                                className="bg-destructive-light border-2 border-destructive text-secondary-foreground text-sm font-semibold 
-                                            tracking-wider px-2.5 py-1 rounded-full font-display text-center"
+                                className="tracking-wider px-2.5 py-1  font-display text-center"
                             >
-                                {error}
+                                {finalScoreUnavailableText}
                             </span>
                         </div>
-                    ) : (
-                        <div className="mb-4">
-                            <SpinnerButton text={gameType === "CASUAL" ? "Loading final score…" : "Loading leaderboard score…"} />
-                        </div>
-                    ) 
-                ) : (
-                    <Accordion type="single" collapsible defaultValue={selectedUserId.toString() + gameMode}>
-                        <AccordionItem value={selectedUserId.toString() + gameMode} className="flex flex-col-reverse">
-                            <AccordionTrigger className="group gap-0 p-0 [&>svg]:rotate-180 [&[data-state=open]>svg]:rotate-0 relative [&>svg]:absolute [&>svg]:top-1 [&>svg]:right-2 hover:no-underline cursor-pointer">
-                                <div className="w-full pt-2 bg-sidebar rounded-b-lg border-2 border-muted overflow-hidden mb-4 group-data-[state=closed]:rounded-t-lg">
-                                    <LeaderboardScoreBreakdownRow
-                                        operator="★"
-                                        label="Final score"
-                                        value={leaderboardResult.finalScore.toLocaleString()}
-                                        isFinal
-                                    />
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent>
-                                <div className="rounded-t-lg border-2 border-b-0 border-muted bg-card overflow-hidden">
-                                    <LeaderboardScoreBreakdownRow
-                                        operator="="
-                                        label="Base score"
-                                        value={leaderboardResult.score.toLocaleString()}
-                                    />
-                                    <LeaderboardScoreBreakdownRow
-                                        operator="÷"
-                                        label="Cells completed"
-                                        sublabel={`${leaderboardResult.cellsCompleted} cells`}
-                                        value={String(leaderboardResult.cellsCompleted)}
-                                        subvalue={`→ ${leaderboardResult.scoreOverCellsCompleted.toLocaleString()}`}
-                                    />
-                                    <LeaderboardScoreBreakdownRow
-                                        operator="x"
-                                        label="Completion rate"
-                                        sublabel={`${leaderboardResult.normalisationRate}% of cells to fill`}
-                                        value={String(leaderboardResult.normalisationRate)}
-                                        subvalue={`→ ${leaderboardResult.normalisedScore.toLocaleString()}`}
-                                    />
-                                    <LeaderboardScoreBreakdownRow
-                                        operator="x"
-                                        label="Difficulty multiplier"
-                                        value={`${leaderboardResult.difficultyMultiplier}×`}
-                                        subvalue={`→ ${leaderboardResult.scoreTimesDifficultyMultiplier.toLocaleString()}`}
-                                    />
-                                    <LeaderboardScoreBreakdownRow
-                                        operator="x"
-                                        label="Timer multiplier"
-                                        value={`${leaderboardResult.timerMultiplier}×`}
-                                        subvalue={`→ ${leaderboardResult.scoreTimesTimerMultiplier.toLocaleString()}`}
-                                    />
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                    </Accordion>
-                    
                 )}
                 <ReturnToLobbyAlertDialog open={isAlertOpen} handleContinueClick={() => returnToLobbyHandler()} setOpen={setIsAlertOpen} />
                 <Button variant="destructive" className="cursor-pointer" onClick={() => setIsAlertOpen(true)}>Return to Lobby</Button>
