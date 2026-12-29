@@ -50,7 +50,8 @@ export function normaliseGamePlayer(
         gameLoaded: player.gameLoaded,
         gameResult: player.gameResult,
         finishedGame: player.finishedGame,
-        finishedGameTimestamp: player.finishedGameTimestamp
+        finishedGameTimestamp: player.finishedGameTimestamp,
+        leaderboardResult: undefined
     }
 }
 
@@ -77,8 +78,7 @@ export function normalisePrivateGameStateData(
         boardState: fillPrivateBoardState(normalisedGameDtoState),
         currentStreak: normalisedGameDtoState.currentStreak,
         activeMultiplier: normalisedGameDtoState.activeMultiplier,
-        multiplierEndsAt: normalisedGameDtoState.multiplierEndsAt,
-        leaderboardResult: undefined
+        multiplierEndsAt: normalisedGameDtoState.multiplierEndsAt
     }
 }
 
