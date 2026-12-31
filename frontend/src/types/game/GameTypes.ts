@@ -41,7 +41,8 @@ export type GamePlayer = {
     gameLoaded: boolean,
     gameResult: GameResult,
     finishedGame: boolean,
-    finishedGameTimestamp: string | null
+    finishedGameTimestamp: string | null,
+    leaderboardResult: LeaderboardResult | undefined
 };
 
 // Key represents playerId
@@ -86,6 +87,5 @@ export type PrivateGamePlayerState = {
     boardState: PrivateBoardState,
     currentStreak: number,
     activeMultiplier: number,
-    multiplierEndsAt: string | null,
-    leaderboardResult: LeaderboardResult | undefined
+    multiplierEndsAt: string | null
 }

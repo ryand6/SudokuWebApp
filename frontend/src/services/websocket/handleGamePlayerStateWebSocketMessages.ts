@@ -56,13 +56,6 @@ export function handleGamePlayerStateWebSocketMessages(message: any, queryClient
             })
             break;
         }
-        case "LEADERBOARD_SCORE_CALCULATED": {
-            gamePlayerStateCacheDispatcher(queryClient, gameId, userId, {
-                type: "LEADERBOARD_SCORE_CALCULATED",
-                leaderboardResult: message.payload.leaderboardResult
-            })
-            break;
-        }
     }
 }
 

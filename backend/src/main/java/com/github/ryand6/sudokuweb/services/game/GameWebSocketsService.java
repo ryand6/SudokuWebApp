@@ -4,6 +4,8 @@ import com.github.ryand6.sudokuweb.domain.game.CellAcceptedPublicUpdate;
 import com.github.ryand6.sudokuweb.domain.game.CellRejectedPublicUpdate;
 import com.github.ryand6.sudokuweb.domain.game.GameClocksInit;
 import com.github.ryand6.sudokuweb.domain.game.GameFinished;
+import com.github.ryand6.sudokuweb.domain.game.player.LeaderboardScoreCalculation;
+import com.github.ryand6.sudokuweb.domain.game.player.LeaderboardScoreResult;
 import com.github.ryand6.sudokuweb.dto.entity.game.GameChatMessageDto;
 import com.github.ryand6.sudokuweb.dto.entity.game.GameEventDto;
 import com.github.ryand6.sudokuweb.dto.entity.game.GamePlayerDto;
@@ -145,6 +147,15 @@ public class GameWebSocketsService {
         simpMessagingTemplate.convertAndSend(topic, messageHeader);
     }
 
+    public void handlePlayerLeaderboardScoreBroadcast(Long gameId, LeaderboardScoreResult leaderboardScoreResult) {
+        Map<String, Object> messageHeader = Map.of(
+                "type", "LEADERBOARD_SCORE_CALCULATED",
+                "payload", leaderboardScoreResult
+        );
+        String topic = "/topic/game/" + gameId;
+        simpMessagingTemplate.convertAndSend(topic, messageHeader);
+    }
+
     @EventListener
     void handlePlayerHighlightedCellUpdateEvent(PlayerHighlightedCellUpdateEvent event) {
         handlePlayerHighlightedCellUpdate(event.getPlayerHighlightedCellDto());
@@ -208,6 +219,11 @@ public class GameWebSocketsService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void handleGameFinishedEvent(GameFinishedEvent event) {
         handleGameFinished(event.getGameId(), new GameFinished(event.getGameEndedAt(), event.getGameStatus()));
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    void handlePlayerLeaderboardScoreBroadcastEvent(PlayerLeaderboardScoreEvent event) {
+        handlePlayerLeaderboardScoreBroadcast(event.getGameId(), new LeaderboardScoreResult(event.getUserId(), event.getLeaderboardScoreCalculation()));
     }
 
 }

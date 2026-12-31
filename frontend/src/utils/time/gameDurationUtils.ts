@@ -7,10 +7,10 @@ export const durationOptions: { label: string; value: string }[] = [
     ];
 
 export const getDurationValue = (label: string) => {
-    label = wordToProperCase(label);
     if (label === "UNLIMITED") {
         return "Unlimited";
     }
+    label = wordToProperCase(label);
     const value = durationOptions.find(el => el.label === label)?.value;
     return value ? `${value}` : '';
 }

@@ -62,6 +62,11 @@ export type GameEvent =
         type: "GAME_FINISHED",
         gameEndedAt: string,
         gameStatus: GameStatus
+      }
+    | {
+        type: "LEADERBOARD_SCORE_CALCULATED",
+        userId: number,
+        leaderboardResult: LeaderboardResult
       };
 
 export type GameEventLog = 
@@ -122,8 +127,4 @@ export type GamePlayerStateEvent =
         type: "CELL_CLEAR",
         row: number,
         col: number
-      }
-    | {
-        type: "LEADERBOARD_SCORE_CALCULATED",
-        leaderboardResult: LeaderboardResult
       };

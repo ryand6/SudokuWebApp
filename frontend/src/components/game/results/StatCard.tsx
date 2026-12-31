@@ -8,7 +8,7 @@ export function StatCard({
     compact: boolean
 }) {
     return (
-        <div className="bg-card border-2 border-muted rounded-md px-2.5 py-2 text-center">
+        <div className="bg-card border-2 border-muted rounded-md px-2.5 py-1 text-center">
             <div
                 className={`${compact ? "text-md" : "text-xl"} font-semibold text-primary leading-none mb-0.5 font-display`}
             >

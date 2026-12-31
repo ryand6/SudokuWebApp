@@ -103,12 +103,6 @@ export function gamePlayerStateCacheReducer(
                 boardState: newBoard
             }
         }
-        case "LEADERBOARD_SCORE_CALCULATED": {
-            return {
-                ...existingData,
-                leaderboardResult: event.leaderboardResult
-            }
-        }
         default: 
             return existingData;
     }

@@ -1,8 +1,8 @@
 import { apiFetch } from "@/api/apiFetch";
 import type { LeaderboardResult } from "@/types/game/GameTypes";
 
-export async function getLeaderboardResult(gameId: number): Promise<LeaderboardResult>  {
-    const response = await apiFetch(`/api/game/get-leaderboard-result?gameId=${gameId}`, {
+export async function getLeaderboardResult(gameId: number, userId: number): Promise<LeaderboardResult>  {
+    const response = await apiFetch(`/api/game/get-leaderboard-result?gameId=${gameId}&userId=${userId}`, {
         method: "GET",
         credentials: "include",
         headers: {

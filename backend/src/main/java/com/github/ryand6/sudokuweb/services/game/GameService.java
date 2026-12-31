@@ -248,10 +248,6 @@ public class GameService {
         if (game.getGameStatus() == GameStatus.ABORTED) {
             return null;
         }
-        // No further validation required - casual games can be finished with one person and do not submit leaderboard data
-        if (gameSettings.getGameType() == GameType.CASUAL) {
-            return null;
-        }
         if (game.validateGameEndedPrematurely()) {
             GamePlayerEntity lastRemainingPlayer = game.findLastRemainingPlayer();
             if (lastRemainingPlayer != null) {
@@ -262,16 +258,15 @@ public class GameService {
                 );
             }
         }
-
         // handle leaderboard entity game result update - loss + 0pts
-        applicationEventPublisher.publishEvent(
-                new LeaderboardUpdateEvent(gamePlayer.getGameResult(), gameSettings.getGameMode(), gamePlayer.getUserEntity().getId(), 0)
-        );
-
+        if (gameSettings.getGameType() == GameType.RANKED) {
+            applicationEventPublisher.publishEvent(
+                    new LeaderboardUpdateEvent(gamePlayer.getGameResult(), gameSettings.getGameMode(), gamePlayer.getUserEntity().getId(), 0)
+            );
+        }
         if (game.isGameFinished()) {
             finishGame(game);
         }
-
         return gameDto;
     }
 
@@ -296,7 +291,11 @@ public class GameService {
         if (!gamePlayer.isFinishedGame()) {
             throw new PlayerNotFinishedGameException("Unable to retrieve leaderboard score. Game not finished.");
         }
-        return gamePlayer.calculateLeaderboardScore();
+        LeaderboardScoreCalculation leaderboardScoreCalculation = gamePlayer.calculateLeaderboardScore();
+        applicationEventPublisher.publishEvent(
+                new PlayerLeaderboardScoreEvent(gameId, gamePlayer.getUserEntity().getId(), leaderboardScoreCalculation)
+        );
+        return leaderboardScoreCalculation;
     }
 
     @Transactional

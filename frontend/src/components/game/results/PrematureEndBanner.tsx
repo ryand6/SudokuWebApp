@@ -37,7 +37,6 @@ export function PrematureEndBanner({
                     variant="secondary"
                     className="text-md font-display cursor-pointer"
                     onClick={() => {
-                        console.log("Continue button clicked");
                         setIsAlertOpen(true)
                     }}
                 >

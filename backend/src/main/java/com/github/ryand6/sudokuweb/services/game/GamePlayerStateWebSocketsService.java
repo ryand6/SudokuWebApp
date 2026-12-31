@@ -76,15 +76,6 @@ public class GamePlayerStateWebSocketsService {
         simpMessagingTemplate.convertAndSend(topic, messageHeader);
     }
 
-    public void handlePlayerLeaderboardScoreBroadcast(Long gameId, Long userId, LeaderboardScoreCalculation leaderboardScoreCalculation) {
-        Map<String, Object> messageHeader = Map.of(
-                "type", "LEADERBOARD_SCORE_CALCULATED",
-                "payload", leaderboardScoreCalculation
-        );
-        String topic = "/topic/game/" + gameId + "/user/" + userId;
-        simpMessagingTemplate.convertAndSend(topic, messageHeader);
-    }
-
     public void handleNoteUpdateSubmissionRejected(Long gameId, Long userId, NoteUpdate noteUpdate) {
         Map<String, Object> messageHeader = Map.of(
                 "type", "NOTE_UPDATE_REJECTED",
@@ -123,11 +114,6 @@ public class GamePlayerStateWebSocketsService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void handlePlayerStreakResetEvent(PlayerStreakResetEvent event) {
         handlePlayerStreakReset(event.getGameId(), event.getUserId());
-    }
-
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    void handlePlayerLeaderboardScoreBroadcastEvent(PlayerLeaderboardScoreEvent event) {
-        handlePlayerLeaderboardScoreBroadcast(event.getGameId(), event.getUserId(), event.getLeaderboardScoreCalculation());
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
